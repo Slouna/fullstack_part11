@@ -31,22 +31,6 @@ jobs:
         name: playwright-report
         path: playwright-report/
         retention-days: 30
-  a_test_job:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: github context
-        env:
-          GITHUB_CONTEXT: ${{ toJson(github) }}
-        run: echo "$GITHUB_CONTEXT"
-      - name: commits
-        env:
-          COMMITS: ${{ toJson(github.event.commits) }}
-        run: echo "$COMMITS"
-      - name: commit messages
-        env:
-          COMMIT_MESSAGES: ${{ toJson(github.event.commits.*.message) }}
-        run: echo "$COMMIT_MESSAGES"
   simple_deployment_pipeline:
     needs: test
     runs-on: ubuntu-latest
@@ -64,12 +48,12 @@ jobs:
       - name: run npm build
         run: npm run build
       - name: Trigger deployment
-        if: ${{ github.event_name == 'push' &&  !contains('$COMMIT_MESSAGES', '#skip')}}
+        if: ${{ github.event_name == 'push' &&  !contains(join(github.event.commits.*.message, ' '), '#skip')}}
         run: curl ${{ secrets.RENDER_DEPLOY_HOOK }}
   tag_release:
-    needs: [simple_deployment_pipeline, a_test_job]
+    needs: [simple_deployment_pipeline]
 
-    if: ${{ github.event_name == 'push' && !contains('$COMMIT_MESSAGES', '#skip')}} 
+    if: ${{ github.event_name == 'push' && !contains(join(github.event.commits.*.message, ' '), '#skip')}} 
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
