@@ -64,10 +64,11 @@ jobs:
       - name: run npm build
         run: npm run build
       - name: Trigger deployment
-        if: ${{ github.event_name == 'push' }}
+        if: ${{ github.event_name == 'push' &&  !contains('$COMMIT_MESSAGES', '#skip')}}
         run: curl ${{ secrets.RENDER_DEPLOY_HOOK }}
   tag_release:
     needs: [simple_deployment_pipeline, a_test_job]
+
     if: ${{ github.event_name == 'push' && !contains('$COMMIT_MESSAGES', '#skip')}} 
     runs-on: ubuntu-latest
     steps:
