@@ -1,18 +1,16 @@
-name: Hello World!
+name: Periodic Hello
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
 
 jobs:
-  hello_world_job:
+  health_check:
     runs-on: ubuntu-latest
     steps:
-      - name: Say hello
-        run: |
-          echo "Hello World!"
-      - name: Run date
-        run: date
-      - name: Run ls
-        run : ls -l
+       - uses: jtalk/url-health-check-action@v5
+         with:
+            url: 'https://fullstack-pokedex-9uy1.onrender.com' 
+       - run: echo "hello!"
+
